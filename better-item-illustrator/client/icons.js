@@ -25,6 +25,9 @@ var BIIcons = (function () {
     alignTop:     R(1, 1, 14, 1) + R(3, 3, 4, 10) + R(9, 3, 4, 6),
     alignVCenter: R(1, 7, 14, 1) + R(3, 2, 4, 11) + R(9, 4, 4, 7),
     alignBottom:  R(1, 14, 14, 1) + R(3, 3, 4, 10) + R(9, 7, 4, 6),
+    // Centralizar nos dois eixos (o Illustrator recente também tem este botão)
+    alignCenterBoth: R(7, 1, 1, 14) + R(1, 7, 14, 1) + R(4, 4, 7, 7),
+    key: '<circle cx="5" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.4"/>' + R(8, 7.3, 7, 1.4) + R(12, 8, 1.4, 3) + R(14, 8, 1, 2.5),
 
     // ---- Alinhar a / extremos (seleção, prancheta, objeto-chave)
     toSelection: LINE('M2.5 2.5h11v11h-11z', 1, ' stroke-dasharray="2 1.5"') +

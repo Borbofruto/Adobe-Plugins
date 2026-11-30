@@ -354,6 +354,19 @@ var BI = (function () {
      * Devolve [{id, d:[dx,dy]}]. A chave nunca se move.
      */
     function planAlign(units, opts, ctx) {
+        // 'both': centro em X e em Y de uma vez (os eixos são perpendiculares, os passos somam).
+        if (opts.axis === 'both') {
+            var o2 = {}, k, mu, mv, j, byId = {}, res = [];
+            for (k in opts) { if (opts.hasOwnProperty(k)) { o2[k] = opts[k]; } }
+            o2.axis = 'u'; mu = planAlign(units, o2, ctx);
+            o2.axis = 'v'; mv = planAlign(units, o2, ctx);
+            for (j = 0; j < mu.length; j++) { byId[mu[j].id] = { id: mu[j].id, d: [mu[j].d[0], mu[j].d[1]] }; res.push(byId[mu[j].id]); }
+            for (j = 0; j < mv.length; j++) {
+                if (byId[mv[j].id]) { byId[mv[j].id].d[0] += mv[j].d[0]; byId[mv[j].id].d[1] += mv[j].d[1]; }
+                else { res.push({ id: mv[j].id, d: [mv[j].d[0], mv[j].d[1]] }); }
+            }
+            return res;
+        }
         var fr = frame(opts.angle || 0), a = axisVec(fr, opts.axis), i, e, vals = [], ref, lo, hi, out = [], v;
         if (units.length === 0) { throw new Error('Nada selecionado para alinhar.'); }
         for (i = 0; i < units.length; i++) {
@@ -369,7 +382,7 @@ var BI = (function () {
             if (!ctx || !ctx.artboard) { throw new Error('Prancheta indisponível.'); }
             ref = edgeOf(extent(ctx.artboard, a), opts.edge);
         } else if (opts.reference === 'key') {
-            if (!ctx || !ctx.key) { throw new Error('Defina uma chave antes de alinhar à chave.'); }
+            if (!ctx || !ctx.key) { throw new Error('Nenhuma chave definida. Selecione só o item que será a chave e clique em Definir chave; depois selecione tudo e alinhe.'); }
             ref = opts.basis === 'mass' ? dot(massCenter(ctx.key, fr).point, a) : edgeOf(extent(ctx.key, a), opts.edge);
         } else {
             if (units.length < 2) { throw new Error('Selecione pelo menos dois itens para alinhar aos limites da seleção.'); }

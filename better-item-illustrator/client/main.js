@@ -8,7 +8,8 @@
     tab: 'arrange', target: 'objects', orientation: 'global', mode: 'spacing', pointView: 'coords',
     angles: [0, 90, 45, 60, 30], lengths: []
   };
-  var tf = null;        // última leitura do painel Transformar (coordenadas do documento, pt)
+  var tf = null;
+  var hasKey = false;   // existe uma chave do Better Item no documento (última resposta do Illustrator)        // última leitura do painel Transformar (coordenadas do documento, pt)
 
   function $(id) { return document.getElementById(id); }
   function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
@@ -38,7 +39,11 @@
         if (always) { always(); }
         return;
       }
-      if (res.key !== undefined) { $('keyInfo').textContent = res.key ? 'Chave: ' + res.key : 'Nenhuma chave.'; }
+      if (res.key !== undefined) {
+        hasKey = !!res.key;
+        $('keyInfo').textContent = $('alignKeyInfo').textContent = res.key ? 'Chave: ' + res.key : 'Nenhuma chave.';
+        refreshKeyHelp();
+      }
       if (!res.ok) { if (!quiet) { status(res.message, true); } }
       else {
         if (res.message && !quiet) { status(res.message, false); }
@@ -204,7 +209,15 @@
     });
   }
 
+  // Ajuda da chave: aparece com "Alinhar a objeto-chave" enquanto não há chave definida.
+  function refreshKeyHelp() {
+    var toKey = $('alignRef').value === 'key';
+    $('alignKeyRow').classList.toggle('hidden', !toKey);
+    $('alignKeyHelp').classList.toggle('hidden', !toKey || hasKey);
+  }
+
   function refresh() {
+    refreshKeyHelp();
     document.body.classList.toggle('dist-y', $('distAxis').value === 'v');
     all('.page').forEach(function (p) { p.classList.toggle('on', p.id === 'page-' + state.tab); });
     document.body.classList.toggle('view-coords', state.pointView === 'coords');
@@ -257,6 +270,7 @@
       if ((r + g + b) / 3 > 128) {
         root.setProperty('--panel', '#ffffff'); root.setProperty('--line', '#c8c8c8');
         root.setProperty('--text', '#222222'); root.setProperty('--muted', '#666666'); root.setProperty('--error', '#b3261e');
+        root.setProperty('--scroll-track', 'rgba(0,0,0,.05)'); root.setProperty('--scroll-thumb', 'rgba(0,0,0,.22)'); root.setProperty('--scroll-thumb-hover', 'rgba(0,0,0,.34)');
       } else {
         root.setProperty('--panel', 'rgb(' + Math.min(255, r + 12) + ',' + Math.min(255, g + 12) + ',' + Math.min(255, b + 12) + ')');
         root.setProperty('--line', 'rgb(' + Math.min(255, r + 28) + ',' + Math.min(255, g + 28) + ',' + Math.min(255, b + 28) + ')');
@@ -325,6 +339,7 @@
       });
     });
     $('setKey').addEventListener('click', function () { call({ action: 'setKey', target: state.target }); });
+    $('setKey2').addEventListener('click', function () { call({ action: 'setKey', target: state.target }); });
     $('clearKey').addEventListener('click', function () { call({ action: 'clearKey' }); });
   }
 

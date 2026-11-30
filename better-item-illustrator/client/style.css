@@ -7,9 +7,13 @@
   --accent: #4b8bf5;
   --accent-text: #ffffff;
   --error: #ff8a80;
+  --scroll-track: rgba(0, 0, 0, .18);
+  --scroll-thumb: rgba(255, 255, 255, .16);
+  --scroll-thumb-hover: rgba(255, 255, 255, .28);
 }
 @media (prefers-color-scheme: light) {
-  :root { --bg: #f0f0f0; --panel: #ffffff; --line: #d0d0d0; --text: #222; --muted: #666; --error: #b3261e; }
+  :root { --bg: #f0f0f0; --panel: #ffffff; --line: #d0d0d0; --text: #222; --muted: #666; --error: #b3261e;
+    --scroll-track: rgba(0, 0, 0, .05); --scroll-thumb: rgba(0, 0, 0, .22); --scroll-thumb-hover: rgba(0, 0, 0, .34); }
 }
 * { box-sizing: border-box; }
 body {
@@ -47,6 +51,14 @@ button.ghost { background: transparent; }
 .seg button:first-child { border-radius: 3px 0 0 3px; margin-left: 0; }
 .seg button:last-child { border-radius: 0 3px 3px 0; }
 .seg button.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+/* Barra de rolagem fina e discreta, como nos painéis do Illustrator */
+::-webkit-scrollbar { width: 10px; height: 10px; background: var(--scroll-track); }
+::-webkit-scrollbar-track { background: var(--scroll-track); }
+::-webkit-scrollbar-thumb { background: var(--scroll-thumb); background-clip: padding-box; border-radius: 5px; border: 2px solid transparent; min-height: 24px; }
+::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
+::-webkit-scrollbar-button, ::-webkit-scrollbar-corner { display: none; background: transparent; }
+.keyrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 2px 0 4px; }
+.keyrow .muted { margin: 0; }
 /* Ícones */
 svg.ico { width: 16px; height: 16px; flex: none; display: block; }
 button[data-icon] { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }

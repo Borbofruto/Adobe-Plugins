@@ -85,6 +85,17 @@ r = run({ action: 'align', target: 'objects', orientation: 'global', axis: 'v', 
 check(r.ok && a.geometricBounds[1] === 200 && c.geometricBounds[1] === 200, 'topo na prancheta', r);
 check(k.geometricBounds[1] === 10, 'chave não se move no alinhamento');
 
+// --- objetos: centralizar nos dois eixos no objeto-chave
+r = run({ action: 'align', target: 'objects', orientation: 'global', axis: 'both', edge: 'center', basis: 'bounds', reference: 'key' });
+check(r.ok, 'centralizar nos dois eixos', r);
+var kc = [(k.geometricBounds[0] + k.geometricBounds[2]) / 2, (k.geometricBounds[1] + k.geometricBounds[3]) / 2];
+var ac = [(a.geometricBounds[0] + a.geometricBounds[2]) / 2, (a.geometricBounds[1] + a.geometricBounds[3]) / 2];
+check(Math.abs(ac[0] - kc[0]) < 1e-9 && Math.abs(ac[1] - kc[1]) < 1e-9, 'centro de a = centro da chave', [ac, kc]);
+// sem chave: mensagem explica como definir
+run({ action: 'clearKey' });
+r = run({ action: 'align', target: 'objects', orientation: 'global', axis: 'u', edge: 'min', basis: 'bounds', reference: 'key' });
+check(!r.ok && /Definir chave/.test(r.message), 'sem chave: mensagem com o caminho', r);
+
 // --- pontos: alinhar pontos selecionados ao ponto-chave
 var S = PathPointSelection.ANCHORPOINT;
 var p1 = pathItem([pp(0, 0, S), pp(10, 5), pp(20, 30, S)], false, false);

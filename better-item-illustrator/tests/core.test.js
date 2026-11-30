@@ -159,6 +159,18 @@ ok(!al.some(function (m) { return m.id === 'k'; }), 'chave não se move no alinh
 al = BI.planAlign(units, { axis: 'u', edge: 'center', basis: 'bounds', reference: 'artboard' }, { artboard: ab });
 after = apply(units, al);
 near(BI.boundsCenter(after[0].shape, BI.frame(0))[0], 50, 1e-9, 'centralizar na prancheta');
+// Centralizar nos dois eixos (sétimo botão)
+al = BI.planAlign(units, { axis: 'both', edge: 'center', basis: 'bounds', reference: 'artboard' }, { artboard: ab });
+after = apply(units, al);
+var cBoth = BI.boundsCenter(after[1].shape, BI.frame(0)), cAb = BI.boundsCenter(ab, BI.frame(0));
+near(cBoth[0], cAb[0], 1e-9, 'centralizar nos dois eixos: X');
+near(cBoth[1], cAb[1], 1e-9, 'centralizar nos dois eixos: Y');
+ok(!al.some(function (m) { return m.id === 'k'; }), 'chave parada ao centralizar nos dois eixos');
+al = BI.planAlign(units, { angle: 30, axis: 'both', edge: 'center', basis: 'mass', reference: 'key' }, { key: units[2].shape });
+after = apply(units, al);
+var mA = BI.massCenter(after[0].shape).point, mK = BI.massCenter(units[2].shape).point;
+near(mA[0], mK[0], 1e-9, 'dois eixos girados por centro de massa: X');
+near(mA[1], mK[1], 1e-9, 'dois eixos girados por centro de massa: Y');
 // Alinhar pontos (vértices) numa linha girada: projeção perpendicular
 var pts = [u('p1', { parts: [{ filled: false, contours: [{ closed: false, nodes: [node(0, 3)] }] }] }),
            u('p2', { parts: [{ filled: false, contours: [{ closed: false, nodes: [node(5, -1)] }] }] })];

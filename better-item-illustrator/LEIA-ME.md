@@ -1,4 +1,4 @@
-# Better Item para Illustrator 0.5.0
+# Better Item para Illustrator 0.5.1
 
 Painel de alinhamento e distribuição para o Adobe Illustrator, adaptado do add-on
 [Better Item](https://github.com/Borbofruto/Blender-Plugins/tree/main/src/better_item) do Blender.
@@ -53,6 +53,10 @@ opção ao parar o mouse em cima. Opções que só existem no Better Item têm �
 se move. No alinhamento ela é a referência; na distribuição com espaçamento fixo, ela fica parada
 e o resto se arranja em volta dela, como no Better Item.
 
+O Illustrator não deixa plugins lerem o objeto-chave nativo dele (o clique extra num item já
+selecionado), então a chave do Better Item é definida pelo painel. Com *Alinhar a objeto-chave*,
+o botão *Definir chave* aparece logo abaixo.
+
 **Orientação**: os eixos X e Y. *Global* é horizontal/vertical. *Ângulo* gira os eixos.
 *Segmento-chave* usa a direção do segmento (ou linha) definido como chave. Com isso dá para,
 por exemplo, alinhar pontos **sobre a linha** de um segmento: Alvo Pontos, Orientação
@@ -60,8 +64,8 @@ Segmento, Alinhar a objeto-chave, botão de alinhar ao centro em Y.
 
 #### Alinhar
 
-- Seis botões com os ícones do painel Alinhar do Illustrator: esquerda, centro e direita em X;
-  topo, centro e base em Y (na orientação escolhida).
+- Sete botões com os ícones do painel Alinhar do Illustrator: esquerda, centro e direita em X;
+  topo, centro e base em Y (na orientação escolhida); e centralizar nos dois eixos de uma vez.
 - **Alinhar a**: **seleção**, **prancheta ativa** ou **objeto-chave**, com os mesmos ícones do
   Illustrator.
 - **Medir por**: **limites** (Mín/Centro/Máx na direção do eixo, com as curvas medidas exatamente,

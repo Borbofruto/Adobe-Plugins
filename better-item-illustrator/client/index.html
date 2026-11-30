@@ -26,7 +26,7 @@
     <section>
       <h2>Chave</h2>
       <div class="row">
-        <button id="setKey" title="Usa a seleção atual como chave, conforme o alvo">Definir da seleção</button>
+        <button id="setKey" data-icon="key" title="Usa a seleção atual como chave, conforme o alvo">Definir da seleção</button>
         <button id="clearKey" class="ghost">Limpar</button>
       </div>
       <p id="keyInfo" class="muted">Nenhuma chave.</p>
@@ -55,6 +55,8 @@
         <button class="align icon" data-axis="v" data-edge="max" data-icon="alignTop" title="Alinhar ao topo (maior Y)"></button>
         <button class="align icon" data-axis="v" data-edge="center" data-icon="alignVCenter" title="Alinhar ao centro em Y"></button>
         <button class="align icon" data-axis="v" data-edge="min" data-icon="alignBottom" title="Alinhar à base (menor Y)"></button>
+        <span class="gap"></span>
+        <button class="align icon" data-axis="both" data-edge="center" data-icon="alignCenterBoth" title="Centralizar nos dois eixos (centro em X e em Y)"></button>
       </div>
       <div class="optrow">
         <span class="optlabel">Alinhar a</span>
@@ -65,6 +67,13 @@
           <button data-value="key" data-icon="toKey" title="Alinhar ao objeto-chave"></button>
         </div>
       </div>
+      <div class="keyrow" id="alignKeyRow">
+        <span class="muted small" id="alignKeyInfo">Nenhuma chave.</span>
+        <button id="setKey2" class="small" data-icon="key" title="Usa a seleção atual como chave, conforme o alvo">Definir chave</button>
+      </div>
+      <p class="muted small" id="alignKeyHelp">O Illustrator não deixa plugins lerem o objeto-chave dele (o clique extra num item já
+        selecionado). Aqui a chave é definida pelo painel: selecione só o item que será a chave, clique em
+        Definir chave, depois selecione tudo e alinhe. A chave fica gravada até você trocar ou limpar.</p>
       <div class="optrow">
         <span class="optlabel">Medir por</span>
         <input type="hidden" id="alignBasis" value="bounds">
