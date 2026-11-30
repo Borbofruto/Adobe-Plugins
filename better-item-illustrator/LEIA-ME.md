@@ -1,4 +1,4 @@
-# Better Item para Illustrator 0.4.4
+# Better Item para Illustrator 0.4.5
 
 Painel de alinhamento e distribuição para o Adobe Illustrator, adaptado do add-on
 [Better Item](https://github.com/Borbofruto/Blender-Plugins/tree/main/src/better_item) do Blender.
@@ -91,6 +91,13 @@ redistribui a seleção a cada mudança, mantendo a ordem dos itens enquanto o c
 (valores negativos cruzam os itens sem embaralhar). Digitando, o valor é aplicado após uma pausa
 curta, para "100" não passar por 1 e 10. Cada passo vira um passo de Ctrl+Z, como nos painéis do
 Illustrator.
+
+**Contas nos campos:** todo campo numérico do painel aceita expressões, como `272-50` ou
+`34 * ((14-50)/3)`. Valem `+ - * /`, `^` (potência), parênteses, sinal negativo e vírgula ou ponto
+decimal (`×`, `x`, `÷` e `:` também funcionam). Um número sozinho vai para o documento enquanto você
+digita; uma conta é resolvida ao apertar Enter ou sair do campo, e o resultado fica no lugar dela.
+Se a conta não fizer sentido, o campo volta ao valor anterior e a mensagem aparece no rodapé. As
+contas são lidas por um interpretador próprio (client/calc.js), nunca executadas como código.
 
 - **Objeto**: X e Y do ponto de referência escolhido, largura (L) e altura (A) da geometria (sem o
   traço), com opção de manter a proporção, e rotação. O campo de rotação é **absoluto**: o painel

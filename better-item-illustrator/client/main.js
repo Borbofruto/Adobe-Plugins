@@ -71,12 +71,33 @@
    * Shift = passo x10, Alt = passo x0,1.
    */
   function bindNumeric(input, step, onValue) {
-    var timer = null;
+    var timer = null, lastGood = input.value;
+    function flash() {
+      input.classList.add('invalid');
+      setTimeout(function () { input.classList.remove('invalid'); }, 900);
+    }
+    function apply(v) { lastGood = String(round(v, 4)); onValue(v); }
+    // Digitando: só um número vai na hora; uma conta espera Enter ou a saída do campo.
     function emit() {
       clearTimeout(timer); timer = null;
-      var txt = input.value, v = parseFloat(txt);
-      if (txt === '' || /[.,-]$/.test(txt) || isNaN(v)) { return; }
-      onValue(v);
+      if (!BICalc.isPlainNumber(input.value)) { return; }
+      var v = BICalc.evaluate(input.value);
+      if (v !== null) { apply(v); }
+    }
+    // Enter ou saída do campo: resolve a conta e mostra o resultado no lugar dela.
+    function confirm() {
+      clearTimeout(timer); timer = null;
+      var txt = input.value;
+      if (/^\s*$/.test(txt)) { return; }
+      var v = BICalc.evaluate(txt);
+      if (v === null) {
+        input.value = lastGood; flash();
+        status('Expressão inválida: ' + txt, true);
+        return;
+      }
+      v = round(v, 4);
+      input.value = String(v);
+      if (!BICalc.isPlainNumber(txt) || String(v) !== lastGood) { apply(v); }
     }
     // Digitando, espera uma pausa curta: "100" não passa por 1 e 10 no documento.
     // Flechinhas, setas e roda aplicam na hora.
@@ -87,23 +108,51 @@
     }
     function nudge(dir, ev) {
       var k = ev.shiftKey ? 10 : (ev.altKey ? 0.1 : 1);
-      var v = (parseFloat(input.value) || 0) + dir * step * k;
-      input.value = String(round(v, 4));
-      onValue(round(v, 4));
+      var cur = BICalc.evaluate(input.value);
+      if (cur === null) { cur = BICalc.evaluate(lastGood) || 0; }
+      var v = round(cur + dir * step * k, 4);
+      input.value = String(v);
+      apply(v);
     }
+    input.addEventListener('focus', function () { if (BICalc.evaluate(input.value) !== null) { lastGood = input.value; } });
     input.addEventListener('input', onInput);
-    input.addEventListener('blur', function () { if (timer) { emit(); } });
+    input.addEventListener('blur', confirm);
     input.addEventListener('keydown', function (ev) {
       if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') { ev.preventDefault(); nudge(ev.key === 'ArrowUp' ? 1 : -1, ev); }
-      else if (ev.key === 'Enter') { emit(); input.select(); }
-      else if (ev.key === 'Escape') { input.blur(); }
+      else if (ev.key === 'Enter') { confirm(); input.select(); }
+      else if (ev.key === 'Escape') { input.value = lastGood; input.blur(); }
     });
     input.addEventListener('wheel', function (ev) {
       if (document.activeElement !== input) { return; }
       ev.preventDefault();
       nudge(ev.deltaY < 0 ? 1 : -1, ev);
     }, { passive: false });
+
+    // Flechinhas próprias (campo de texto aceita contas, então não usa as do navegador).
+    // Segurar repete; o foco continua no campo.
+    var wrap = document.createElement('span'), spin = document.createElement('span');
+    wrap.className = 'num'; spin.className = 'spin';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input); wrap.appendChild(spin);
+    [[1, '\u25B4', 'Aumentar'], [-1, '\u25BE', 'Diminuir']].forEach(function (d) {
+      var b = document.createElement('button'), hold = null, rep = null;
+      b.type = 'button'; b.tabIndex = -1; b.textContent = d[1]; b.title = d[2];
+      function stop() { clearTimeout(hold); clearInterval(rep); hold = rep = null; }
+      b.addEventListener('mousedown', function (ev) {
+        ev.preventDefault();
+        if (input.disabled) { return; }
+        if (document.activeElement !== input) { input.focus(); }
+        nudge(d[0], ev);
+        hold = setTimeout(function () { rep = setInterval(function () { nudge(d[0], ev); }, 70); }, 400);
+      });
+      b.addEventListener('mouseup', stop);
+      b.addEventListener('mouseleave', stop);
+      spin.appendChild(b);
+    });
   }
+
+  // Valor de um campo numérico (aceita contas). Devolve NaN se não der para resolver.
+  function num(input) { var v = BICalc.evaluate(input.value); return v === null ? NaN : v; }
 
   function unitFactor() { return UNIT[$('unit').value] || 1; }
   function round(v, d) { var k = Math.pow(10, d); return Math.round(v * k) / k; }
@@ -190,7 +239,7 @@
 
   // ---------------------------------------------------------------- alinhar
   function common() {
-    return { target: state.target, orientation: state.orientation, angle: parseFloat($('angle').value) || 0 };
+    return { target: state.target, orientation: state.orientation, angle: num($('angle')) || 0 };
   }
 
   function bindArrange() {
@@ -209,6 +258,7 @@
     // distribuição é mantida (itens que se cruzam com valores negativos não trocam de lugar).
     var distSession = null;
     function settingsKey() { return [state.target, state.orientation, $('angle').value, $('distAxis').value, $('distBasis').value].join('|'); }
+    bindNumeric($('angle'), 1, function () { save(); });
     bindNumeric($('spacing'), 1, function () {
       if (state.mode !== 'spacing') { return; }
       live(function () {
@@ -227,7 +277,7 @@
       p.basis = $('distBasis').value;
       p.mode = state.mode;
       p.ends = $('ends').value;
-      p.spacing = (parseFloat($('spacing').value) || 0) * unitFactor();
+      p.spacing = (num($('spacing')) || 0) * unitFactor();
       p.tolerance = 0.02;
       return p;
     }
@@ -405,9 +455,9 @@
       arr.forEach(function (v, i) {
         var li = document.createElement('li');
         var inp = document.createElement('input');
-        inp.type = 'number'; inp.step = '1'; inp.className = 'item';
+        inp.type = 'text'; inp.inputMode = 'decimal'; inp.className = 'item';
         inp.value = String(round(toShown(v), 4));
-        if (min !== undefined) { inp.min = String(min); }
+        li.appendChild(inp);
         bindNumeric(inp, 1, function (shown) {
           var val = fromShown(shown);
           if (min !== undefined && !(val > min)) { inp.classList.add('invalid'); return; }
@@ -415,7 +465,6 @@
           state[key][i] = val; save();
         });
         inp.addEventListener('blur', function () { inp.value = String(round(toShown(state[key][i]), 4)); inp.classList.remove('invalid'); });
-        li.appendChild(inp);
         var unitSpan = document.createElement('span'); unitSpan.className = 'suffix'; unitSpan.textContent = suffix(); li.appendChild(unitSpan);
         [['↑', -1, 'Subir prioridade'], ['↓', 1, 'Descer prioridade'], ['✕', 0, 'Remover']].forEach(function (b) {
           var btn = document.createElement('button');
@@ -456,15 +505,17 @@
 
   function bindHandles() {
     function addAngle() {
-      var v = parseFloat($('angleAdd').value);
+      var v = num($('angleAdd'));
       if (isNaN(v)) { return; }
       state.angles.push(v); $('angleAdd').value = ''; $('useAngles').checked = true; save(); renderLists();
     }
     function addLength() {
-      var v = parseFloat($('lengthAdd').value);
+      var v = num($('lengthAdd'));
       if (isNaN(v) || v <= 0) { status('A magnitude precisa ser maior que zero.', true); return; }
       state.lengths.push(v * unitFactor()); $('lengthAdd').value = ''; $('useLengths').checked = true; save(); renderLists();
     }
+    bindNumeric($('angleAdd'), 1, function () {});
+    bindNumeric($('lengthAdd'), 1, function () {});
     $('angleAddBtn').addEventListener('click', addAngle);
     $('lengthAddBtn').addEventListener('click', addLength);
     $('angleAdd').addEventListener('keydown', function (e) { if (e.key === 'Enter') { addAngle(); } });
@@ -491,7 +542,7 @@
     $('unit').addEventListener('change', function () {
       var k = (UNIT[prevUnit] || 1) / unitFactor();
       ['spacing', 'lengthAdd'].forEach(function (id) {
-        var v = parseFloat($(id).value);
+        var v = num($(id));
         if (!isNaN(v)) { $(id).value = String(round(v * k, 4)); }
       });
       prevUnit = $('unit').value; save();

@@ -40,7 +40,7 @@
         <button data-value="key" title="Direção do segmento-chave (ou de uma linha definida como chave)">Segmento-chave</button>
       </div>
       <div class="row" id="angleRow">
-        <label>Ângulo <input type="number" id="angle" value="0" step="1"> °</label>
+        <label>Ângulo <input type="text" inputmode="decimal" id="angle" value="0" step="1"> °</label>
       </div>
       <p class="muted small">X e Y seguem a orientação escolhida: com ângulo ou segmento-chave, os eixos giram juntos.</p>
     </section>
@@ -94,7 +94,7 @@
         <button data-value="between">Entre extremos</button>
       </div>
       <div class="row" id="spacingRow">
-        <label>Valor <input type="number" id="spacing" value="0" step="0.5"></label>
+        <label>Valor <input type="text" inputmode="decimal" id="spacing" value="0" step="0.5"></label>
         <span class="unitLabel"></span>
       </div>
       <div class="row" id="endsRow">
@@ -136,13 +136,13 @@
           </select>
         </label>
         <div class="fields">
-          <label>X <input type="number" class="tf" data-field="x" step="1"></label>
-          <label>Y <input type="number" class="tf" data-field="y" step="1"></label>
-          <label>L <input type="number" class="tf" data-field="w" step="1" title="Largura (geometria, sem traço)"></label>
-          <label>A <input type="number" class="tf" data-field="h" step="1" title="Altura (geometria, sem traço)"></label>
+          <label>X <input type="text" inputmode="decimal" class="tf" data-field="x" step="1"></label>
+          <label>Y <input type="text" inputmode="decimal" class="tf" data-field="y" step="1"></label>
+          <label>L <input type="text" inputmode="decimal" class="tf" data-field="w" step="1" title="Largura (geometria, sem traço)"></label>
+          <label>A <input type="text" inputmode="decimal" class="tf" data-field="h" step="1" title="Altura (geometria, sem traço)"></label>
         </div>
         <label class="check"><input type="checkbox" id="linkWH"> Manter proporção</label>
-        <label>Rotação <input type="number" class="tf" data-field="rotation" step="1"> °</label>
+        <label>Rotação <input type="text" inputmode="decimal" class="tf" data-field="rotation" step="1"> °</label>
         <p class="muted small" id="rotNote"></p>
       </div>
 
@@ -160,27 +160,27 @@
         </div>
         <h3>Âncora</h3>
         <div class="fields">
-          <label>X <input type="number" class="pt" data-part="anchor" data-c="0" step="1"></label>
-          <label>Y <input type="number" class="pt" data-part="anchor" data-c="1" step="1"></label>
+          <label>X <input type="text" inputmode="decimal" class="pt" data-part="anchor" data-c="0" step="1"></label>
+          <label>Y <input type="text" inputmode="decimal" class="pt" data-part="anchor" data-c="1" step="1"></label>
         </div>
         <label class="check"><input type="checkbox" id="moveHandles" checked> Alças acompanham a âncora</label>
         <h3>Alça de entrada</h3>
         <div class="fields coords">
-          <label>X <input type="number" class="pt" data-part="left" data-c="0" step="1"></label>
-          <label>Y <input type="number" class="pt" data-part="left" data-c="1" step="1"></label>
+          <label>X <input type="text" inputmode="decimal" class="pt" data-part="left" data-c="0" step="1"></label>
+          <label>Y <input type="text" inputmode="decimal" class="pt" data-part="left" data-c="1" step="1"></label>
         </div>
         <div class="fields vector">
-          <label>Compr. <input type="number" class="pt" data-part="left" data-c="len" step="1"></label>
-          <label>Ângulo <input type="number" class="pt" data-part="left" data-c="ang" step="1"></label>
+          <label>Compr. <input type="text" inputmode="decimal" class="pt" data-part="left" data-c="len" step="1"></label>
+          <label>Ângulo <input type="text" inputmode="decimal" class="pt" data-part="left" data-c="ang" step="1"></label>
         </div>
         <h3>Alça de saída</h3>
         <div class="fields coords">
-          <label>X <input type="number" class="pt" data-part="right" data-c="0" step="1"></label>
-          <label>Y <input type="number" class="pt" data-part="right" data-c="1" step="1"></label>
+          <label>X <input type="text" inputmode="decimal" class="pt" data-part="right" data-c="0" step="1"></label>
+          <label>Y <input type="text" inputmode="decimal" class="pt" data-part="right" data-c="1" step="1"></label>
         </div>
         <div class="fields vector">
-          <label>Compr. <input type="number" class="pt" data-part="right" data-c="len" step="1"></label>
-          <label>Ângulo <input type="number" class="pt" data-part="right" data-c="ang" step="1"></label>
+          <label>Compr. <input type="text" inputmode="decimal" class="pt" data-part="right" data-c="len" step="1"></label>
+          <label>Ângulo <input type="text" inputmode="decimal" class="pt" data-part="right" data-c="ang" step="1"></label>
         </div>
         <p class="muted small" id="pointNote"></p>
       </div>
@@ -208,7 +208,7 @@
       <ol class="list" id="angleList"></ol>
       <p class="muted small hidden" id="angleEmpty">Lista vazia.</p>
       <div class="row">
-        <input type="number" id="angleAdd" placeholder="ex.: 45" step="1"> °
+        <input type="text" inputmode="decimal" id="angleAdd" placeholder="ex.: 45" step="1"> °
         <button id="angleAddBtn">Adicionar</button>
       </div>
       <label class="check"><input type="checkbox" id="sense"> Considerar o sentido (180° diferente de 0°)</label>
@@ -219,7 +219,7 @@
       <ol class="list" id="lengthList"></ol>
       <p class="muted small hidden" id="lengthEmpty">Lista vazia: adicione um valor para ajustar as magnitudes.</p>
       <div class="row">
-        <input type="number" id="lengthAdd" placeholder="ex.: 10" min="0" step="0.5"> <span class="unitLabel"></span>
+        <input type="text" inputmode="decimal" id="lengthAdd" placeholder="ex.: 10" step="0.5"> <span class="unitLabel"></span>
         <button id="lengthAddBtn">Adicionar</button>
       </div>
     </section>
@@ -242,6 +242,7 @@
     <p id="status" class="status"></p>
   </footer>
 
+  <script src="calc.js"></script>
   <script src="main.js"></script>
 </body>
 </html>
