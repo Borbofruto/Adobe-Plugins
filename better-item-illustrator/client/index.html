@@ -17,9 +17,9 @@
     <section>
       <h2>Alvo</h2>
       <div class="seg" data-name="target">
-        <button data-value="objects" title="Objetos inteiros (Seleção, V)">Objetos</button>
-        <button data-value="anchors" title="Pontos de ancoragem (Seleção Direta, A)">Pontos</button>
-        <button data-value="segments" title="Segmentos de linha (Seleção Direta, A)">Segmentos</button>
+        <button data-value="objects" data-icon="targetObjects" title="Objetos inteiros (Seleção, V)">Objetos</button>
+        <button data-value="anchors" data-icon="targetPoints" title="Pontos de ancoragem (Seleção Direta, A)">Pontos</button>
+        <button data-value="segments" data-icon="targetSegments" title="Segmentos de linha (Seleção Direta, A)">Segmentos</button>
       </div>
     </section>
 
@@ -35,79 +35,86 @@
     <section>
       <h2>Orientação</h2>
       <div class="seg" data-name="orientation">
-        <button data-value="global">Global</button>
-        <button data-value="angle">Ângulo</button>
-        <button data-value="key" title="Direção do segmento-chave (ou de uma linha definida como chave)">Segmento-chave</button>
+        <button data-value="global" data-icon="orientGlobal" title="Eixos da prancheta (X para a direita, Y para cima)">Global</button>
+        <button data-value="angle" data-icon="orientAngle" title="Eixos girados por um ângulo">Ângulo</button>
+        <button data-value="key" data-icon="orientKey" title="Direção do segmento-chave (ou de uma linha definida como chave)">Segmento</button>
       </div>
       <div class="row" id="angleRow">
-        <label>Ângulo <input type="text" inputmode="decimal" id="angle" value="0" step="1"> °</label>
+        <label><span class="ico-label" data-icon="angle" title="Ângulo dos eixos"></span><input type="text" inputmode="decimal" id="angle" value="0" step="1"> °</label>
       </div>
       <p class="muted small">X e Y seguem a orientação escolhida: com ângulo ou segmento-chave, os eixos giram juntos.</p>
     </section>
 
     <section>
       <h2>Alinhar</h2>
-      <label>Referência
-        <select id="alignRef">
-          <option value="selection">Limites da seleção</option>
-          <option value="artboard">Prancheta ativa</option>
-          <option value="key">Chave</option>
-        </select>
-      </label>
-      <label>Base
-        <select id="alignBasis">
-          <option value="bounds">Limites</option>
-          <option value="mass">Centro de massa (superfície)</option>
-        </select>
-      </label>
-      <div class="grid">
-        <span class="axis">Em X</span>
-        <button class="align" data-axis="u" data-edge="min" title="Esquerda (na orientação global)">Esq.</button>
-        <button class="align" data-axis="u" data-edge="center" title="Centro em X">Centro</button>
-        <button class="align" data-axis="u" data-edge="max" title="Direita (na orientação global)">Dir.</button>
-        <span class="axis">Em Y</span>
-        <button class="align" data-axis="v" data-edge="min" title="Base (na orientação global)">Base</button>
-        <button class="align" data-axis="v" data-edge="center" title="Centro em Y">Centro</button>
-        <button class="align" data-axis="v" data-edge="max" title="Topo (na orientação global)">Topo</button>
+      <div class="iconbar">
+        <button class="align icon" data-axis="u" data-edge="min" data-icon="alignLeft" title="Alinhar à esquerda (menor X)"></button>
+        <button class="align icon" data-axis="u" data-edge="center" data-icon="alignHCenter" title="Alinhar ao centro em X"></button>
+        <button class="align icon" data-axis="u" data-edge="max" data-icon="alignRight" title="Alinhar à direita (maior X)"></button>
+        <span class="gap"></span>
+        <button class="align icon" data-axis="v" data-edge="max" data-icon="alignTop" title="Alinhar ao topo (maior Y)"></button>
+        <button class="align icon" data-axis="v" data-edge="center" data-icon="alignVCenter" title="Alinhar ao centro em Y"></button>
+        <button class="align icon" data-axis="v" data-edge="min" data-icon="alignBottom" title="Alinhar à base (menor Y)"></button>
       </div>
-      <p class="muted small">Com Centro de massa, os três botões alinham o mesmo ponto: o centro de massa.</p>
+      <div class="optrow">
+        <span class="optlabel">Alinhar a</span>
+        <input type="hidden" id="alignRef" value="selection">
+        <div class="seg icons" data-input="alignRef">
+          <button data-value="selection" data-icon="toSelection" title="Alinhar à seleção"></button>
+          <button data-value="artboard" data-icon="toArtboard" title="Alinhar à prancheta"></button>
+          <button data-value="key" data-icon="toKey" title="Alinhar ao objeto-chave"></button>
+        </div>
+      </div>
+      <div class="optrow">
+        <span class="optlabel">Medir por</span>
+        <input type="hidden" id="alignBasis" value="bounds">
+        <div class="seg icons" data-input="alignBasis">
+          <button data-value="bounds" data-icon="basisBounds" title="Limites (caixa delimitadora da geometria)"></button>
+          <button data-value="mass" data-icon="basisMass" title="Centro de massa da superfície"></button>
+        </div>
+      </div>
+      <p class="muted small">Medindo pelo centro de massa, os três botões de cada eixo alinham o mesmo ponto: o centro de massa.</p>
     </section>
 
     <section>
       <h2>Distribuir</h2>
-      <label>Direção
-        <select id="distAxis">
-          <option value="u">X</option>
-          <option value="v">Y</option>
-        </select>
-      </label>
-      <label>Base
-        <select id="distBasis">
-          <option value="bounds">Centros dos limites</option>
-          <option value="mass">Centro de massa (superfície)</option>
-          <option value="gap">Vão entre limites</option>
-          <option value="contact">Até contato (geometria real)</option>
-        </select>
-      </label>
+      <div class="optrow">
+        <span class="optlabel">Direção</span>
+        <input type="hidden" id="distAxis" value="u">
+        <div class="seg icons" data-input="distAxis">
+          <button data-value="u" data-icon="axisX" title="Distribuir em X">X</button>
+          <button data-value="v" data-icon="axisY" title="Distribuir em Y">Y</button>
+        </div>
+      </div>
+      <div class="optrow">
+        <span class="optlabel">Medir por</span>
+        <input type="hidden" id="distBasis" value="bounds">
+        <div class="seg icons follow-axis" data-input="distBasis">
+          <button data-value="bounds" data-icon="distCenters" title="Centros dos limites"></button>
+          <button data-value="mass" data-icon="basisMass" title="Centro de massa da superfície"></button>
+          <button data-value="gap" data-icon="distGap" title="Vão entre limites"></button>
+          <button data-value="contact" data-icon="distContact" title="Até contato (geometria real)"></button>
+        </div>
+      </div>
       <div class="seg" data-name="mode">
         <button data-value="spacing">Espaçamento fixo</button>
         <button data-value="between">Entre extremos</button>
       </div>
       <div class="row" id="spacingRow">
-        <label>Valor <input type="text" inputmode="decimal" id="spacing" value="0" step="0.5"></label>
+        <label><span class="ico-label follow-axis" data-icon="distGap" title="Espaçamento"></span><input type="text" inputmode="decimal" id="spacing" value="0" step="0.5"></label>
         <span class="unitLabel"></span>
       </div>
       <div class="row" id="endsRow">
-        <label>Extremos
-          <select id="ends">
-            <option value="selection">Itens das pontas</option>
-            <option value="artboard">Bordas da prancheta</option>
-          </select>
-        </label>
+        <span class="optlabel">Entre</span>
+        <input type="hidden" id="ends" value="selection">
+        <div class="seg icons" data-input="ends">
+          <button data-value="selection" data-icon="toSelection" title="Entre os itens das pontas"></button>
+          <button data-value="artboard" data-icon="toArtboard" title="Entre as bordas da prancheta"></button>
+        </div>
       </div>
       <div class="row">
         <button id="distribute" class="primary">Distribuir</button>
-        <button id="inspect" class="ghost" title="Mede os vãos atuais sem mover nada">Medir</button>
+        <button id="inspect" class="ghost" title="Mede os vãos atuais sem mover nada">Medir vãos</button>
       </div>
       <p class="muted small" id="spacingHint"></p>
     </section>
@@ -118,31 +125,26 @@
     <section>
       <div class="row between">
         <h2 id="tfTitle">Nada selecionado</h2>
-        <button id="tfRefresh" class="ghost small" title="Ler a seleção de novo">Atualizar</button>
+        <button id="tfRefresh" class="ghost icon" data-icon="refresh" title="Ler a seleção de novo"></button>
       </div>
 
       <div id="tfObject" class="hidden">
-        <label>Ponto de referência
-          <select id="pivot">
-            <option value="min,max">Superior esquerdo</option>
-            <option value="center,max">Superior central</option>
-            <option value="max,max">Superior direito</option>
-            <option value="min,center">Meio esquerdo</option>
-            <option value="center,center" selected>Centro</option>
-            <option value="max,center">Meio direito</option>
-            <option value="min,min">Inferior esquerdo</option>
-            <option value="center,min">Inferior central</option>
-            <option value="max,min">Inferior direito</option>
-          </select>
-        </label>
-        <div class="fields">
-          <label>X <input type="text" inputmode="decimal" class="tf" data-field="x" step="1"></label>
-          <label>Y <input type="text" inputmode="decimal" class="tf" data-field="y" step="1"></label>
-          <label>L <input type="text" inputmode="decimal" class="tf" data-field="w" step="1" title="Largura (geometria, sem traço)"></label>
-          <label>A <input type="text" inputmode="decimal" class="tf" data-field="h" step="1" title="Altura (geometria, sem traço)"></label>
+        <input type="hidden" id="pivot" value="center,center">
+        <div class="tfgrid">
+          <div class="refpoint" data-input="pivot" title="Ponto de referência">
+            <button data-value="min,max" title="Superior esquerdo"></button><button data-value="center,max" title="Superior central"></button><button data-value="max,max" title="Superior direito"></button>
+            <button data-value="min,center" title="Meio esquerdo"></button><button data-value="center,center" title="Centro"></button><button data-value="max,center" title="Meio direito"></button>
+            <button data-value="min,min" title="Inferior esquerdo"></button><button data-value="center,min" title="Inferior central"></button><button data-value="max,min" title="Inferior direito"></button>
+          </div>
+          <div class="fields">
+            <label>X <input type="text" inputmode="decimal" class="tf" data-field="x" step="1"></label>
+            <label title="Largura (geometria, sem traço)">L <input type="text" inputmode="decimal" class="tf" data-field="w" step="1"></label>
+            <label>Y <input type="text" inputmode="decimal" class="tf" data-field="y" step="1"></label>
+            <label title="Altura (geometria, sem traço)">A <input type="text" inputmode="decimal" class="tf" data-field="h" step="1"></label>
+          </div>
+          <label class="toggle" title="Manter proporção"><input type="checkbox" id="linkWH"><span data-icon="link"></span></label>
         </div>
-        <label class="check"><input type="checkbox" id="linkWH"> Manter proporção</label>
-        <label>Rotação <input type="text" inputmode="decimal" class="tf" data-field="rotation" step="1"> °</label>
+        <label class="lead"><span class="ico-label" data-icon="rotate" title="Rotação"></span><input type="text" inputmode="decimal" class="tf" data-field="rotation" step="1"> °</label>
         <p class="muted small" id="rotNote"></p>
       </div>
 
@@ -153,10 +155,10 @@
         </div>
         <h3>Tipo de alça</h3>
         <div class="seg types">
-          <button data-type="F" title="Alças independentes (ponto de canto)">Livre</button>
-          <button data-type="A" title="Alças sempre opostas (ponto suave)">Alinhada</button>
-          <button data-type="V" title="Alças apontam para os vizinhos: segmentos retos">Vetor</button>
-          <button data-type="U" title="Alças calculadas pelos vizinhos, com curvatura de arco">Automática</button>
+          <button data-type="F" data-icon="handleFree" title="Livre: alças independentes (ponto de canto)">Livre</button>
+          <button data-type="A" data-icon="handleAligned" title="Alinhada: alças sempre opostas (ponto suave)">Alinhada</button>
+          <button data-type="V" data-icon="handleVector" title="Vetor: alças apontam para os vizinhos (segmentos retos)">Vetor</button>
+          <button data-type="U" data-icon="handleAuto" title="Automática: alças calculadas pelos vizinhos, com curvatura de arco">Auto</button>
         </div>
         <h3>Âncora</h3>
         <div class="fields">
@@ -171,7 +173,7 @@
         </div>
         <div class="fields vector">
           <label>Compr. <input type="text" inputmode="decimal" class="pt" data-part="left" data-c="len" step="1"></label>
-          <label>Ângulo <input type="text" inputmode="decimal" class="pt" data-part="left" data-c="ang" step="1"></label>
+          <label><span class="ico-label" data-icon="angle" title="Ângulo"></span><input type="text" inputmode="decimal" class="pt" data-part="left" data-c="ang" step="1"></label>
         </div>
         <h3>Alça de saída</h3>
         <div class="fields coords">
@@ -180,7 +182,7 @@
         </div>
         <div class="fields vector">
           <label>Compr. <input type="text" inputmode="decimal" class="pt" data-part="right" data-c="len" step="1"></label>
-          <label>Ângulo <input type="text" inputmode="decimal" class="pt" data-part="right" data-c="ang" step="1"></label>
+          <label><span class="ico-label" data-icon="angle" title="Ângulo"></span><input type="text" inputmode="decimal" class="pt" data-part="right" data-c="ang" step="1"></label>
         </div>
         <p class="muted small" id="pointNote"></p>
       </div>
@@ -194,13 +196,13 @@
     <section>
       <h2>Tipo de alça</h2>
       <div class="seg types">
-        <button data-type="F" title="Alças independentes (ponto de canto)">Livre</button>
-        <button data-type="A" title="Alças sempre opostas (ponto suave)">Alinhada</button>
-        <button data-type="V" title="Alças apontam para os vizinhos: segmentos retos">Vetor</button>
-        <button data-type="U" title="Alças calculadas pelos vizinhos, com curvatura de arco">Automática</button>
+        <button data-type="F" data-icon="handleFree" title="Livre: alças independentes (ponto de canto)">Livre</button>
+        <button data-type="A" data-icon="handleAligned" title="Alinhada: alças sempre opostas (ponto suave)">Alinhada</button>
+        <button data-type="V" data-icon="handleVector" title="Vetor: alças apontam para os vizinhos (segmentos retos)">Vetor</button>
+        <button data-type="U" data-icon="handleAuto" title="Automática: alças calculadas pelos vizinhos, com curvatura de arco">Auto</button>
       </div>
       <div class="row">
-        <button id="recalc" class="ghost" title="Recalcula as alças Vetor e Automática depois de mexer nos pontos com as ferramentas do Illustrator">Recalcular Vetor/Automática</button>
+        <button id="recalc" class="ghost" data-icon="refresh" title="Recalcula as alças Vetor e Automática depois de mexer nos pontos com as ferramentas do Illustrator">Recalcular Vetor/Automática</button>
       </div>
     </section>
     <section>
@@ -209,7 +211,7 @@
       <p class="muted small hidden" id="angleEmpty">Lista vazia.</p>
       <div class="row">
         <input type="text" inputmode="decimal" id="angleAdd" placeholder="ex.: 45" step="1"> °
-        <button id="angleAddBtn">Adicionar</button>
+        <button id="angleAddBtn" class="icon" data-icon="plus" title="Adicionar à lista"></button>
       </div>
       <label class="check"><input type="checkbox" id="sense"> Considerar o sentido (180° diferente de 0°)</label>
       <label class="check"><input type="checkbox" id="keepSmooth" checked> Manter pontos suaves</label>
@@ -220,7 +222,7 @@
       <p class="muted small hidden" id="lengthEmpty">Lista vazia: adicione um valor para ajustar as magnitudes.</p>
       <div class="row">
         <input type="text" inputmode="decimal" id="lengthAdd" placeholder="ex.: 10" step="0.5"> <span class="unitLabel"></span>
-        <button id="lengthAddBtn">Adicionar</button>
+        <button id="lengthAddBtn" class="icon" data-icon="plus" title="Adicionar à lista"></button>
       </div>
     </section>
     <section>
@@ -243,6 +245,7 @@
   </footer>
 
   <script src="calc.js"></script>
+  <script src="icons.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

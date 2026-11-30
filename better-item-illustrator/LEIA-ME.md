@@ -1,4 +1,4 @@
-# Better Item para Illustrator 0.4.5
+# Better Item para Illustrator 0.5.0
 
 Painel de alinhamento e distribuição para o Adobe Illustrator, adaptado do add-on
 [Better Item](https://github.com/Borbofruto/Blender-Plugins/tree/main/src/better_item) do Blender.
@@ -34,6 +34,10 @@ Para depurar o painel, abra `http://localhost:8088` no Chrome com o painel abert
 
 O painel tem três abas: **Alinhar**, **Transformar** e **Alças**. A unidade (pt, mm, px) fica no rodapé.
 
+**Ícones:** as opções que existem no Illustrator usam ícones com a mesma leitura dos painéis dele
+(Alinhar, Transformar, Controle), desenhados para o plugin. Todo ícone tem uma dica com o nome da
+opção ao parar o mouse em cima. Opções que só existem no Better Item têm ícone e texto.
+
 ### Alinhar
 
 **Alvo** define o que se move junto:
@@ -52,15 +56,20 @@ e o resto se arranja em volta dela, como no Better Item.
 **Orientação**: os eixos X e Y. *Global* é horizontal/vertical. *Ângulo* gira os eixos.
 *Segmento-chave* usa a direção do segmento (ou linha) definido como chave. Com isso dá para,
 por exemplo, alinhar pontos **sobre a linha** de um segmento: Alvo Pontos, Orientação
-Segmento-chave, Referência Chave, Em Y > Centro.
+Segmento, Alinhar a objeto-chave, botão de alinhar ao centro em Y.
 
 #### Alinhar
 
-- Referência: **limites da seleção**, **prancheta ativa** ou **chave**.
-- Base: **limites** (Mín/Centro/Máx na direção do eixo, com as curvas medidas exatamente, sem o
-  traço) ou **centro de massa**.
+- Seis botões com os ícones do painel Alinhar do Illustrator: esquerda, centro e direita em X;
+  topo, centro e base em Y (na orientação escolhida).
+- **Alinhar a**: **seleção**, **prancheta ativa** ou **objeto-chave**, com os mesmos ícones do
+  Illustrator.
+- **Medir por**: **limites** (Mín/Centro/Máx na direção do eixo, com as curvas medidas exatamente,
+  sem o traço) ou **centro de massa** (o símbolo de quadrantes).
 
 #### Distribuir
+
+**Direção** escolhe X ou Y, e **Medir por** escolhe a base (os ícones giram junto com a direção):
 
 | Base | O que fica igual |
 |---|---|
@@ -74,7 +83,8 @@ Segmento-chave, Referência Chave, Em Y > Centro.
   o primeiro item na direção fica parado.
 - **Entre extremos**: as pontas ficam no lugar (ou encostam nas bordas da prancheta) e os vãos
   ficam iguais.
-- **Medir** mostra o espaçamento atual, uniforme ou misto, sem mover nada.
+- **Entre** (só em Entre extremos): itens das pontas ou bordas da prancheta.
+- **Medir vãos** mostra o espaçamento atual, uniforme ou misto, sem mover nada.
 
 A ordem é a posição ao longo da direção. Itens empatados são recusados com uma mensagem, em vez de
 uma ordem inventada.
@@ -123,7 +133,7 @@ Duas listas ordenadas, uma de **ângulos** e outra de **magnitudes**; a ordem é
 *Ajustar alças* leva cada alça, sempre, ao valor mais próximo de cada lista marcada e, se dois
 valores ficarem à mesma distância, vale o que estiver mais acima. Adicionar um valor marca a lista.
 Cada item é um campo editável (digitar, flechinhas, setas e roda; Shift x10, Alt x0,1), e as setas
-↑ ↓ mudam a prioridade.
+de subir e descer mudam a prioridade; a lixeira remove o item.
 
 - Ângulos contam como **direção** (180° = 0°), a não ser que *Considerar o sentido* esteja ligado.
 - **Manter pontos suaves**: num ponto suave, as duas alças giram juntas pelo ajuste da alça mais

@@ -47,8 +47,37 @@ button.ghost { background: transparent; }
 .seg button:first-child { border-radius: 3px 0 0 3px; margin-left: 0; }
 .seg button:last-child { border-radius: 0 3px 3px 0; }
 .seg button.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-.grid { display: grid; grid-template-columns: auto 1fr 1fr 1fr; gap: 4px; align-items: center; margin-top: 6px; }
-.axis { color: var(--muted); padding-right: 4px; }
+/* Ícones */
+svg.ico { width: 16px; height: 16px; flex: none; display: block; }
+button[data-icon] { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.seg button[data-icon] { padding: 4px 4px; }
+button.icon { padding: 3px 5px; }
+.iconbar { display: flex; gap: 3px; margin: 2px 0 8px; }
+.iconbar button { flex: 1; padding: 5px 0; }
+.iconbar .gap { width: 8px; flex: none; }
+.optrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0; }
+.optlabel { color: var(--muted); }
+.seg.icons { margin: 0; }
+.seg.icons button { flex: none; min-width: 30px; }
+.ico-label { display: inline-flex; color: var(--muted); }
+label.lead { justify-content: flex-start; }
+body.dist-y .follow-axis svg.ico { transform: rotate(-90deg); }
+/* Ponto de referência 3x3, como no painel Transformar */
+.tfgrid { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
+.tfgrid .fields { flex: 1; }
+.refpoint { position: relative; display: grid; grid-template-columns: repeat(3, 9px); grid-template-rows: repeat(3, 9px);
+  gap: 5px; padding: 2px; flex: none; }
+.refpoint::before { content: ''; position: absolute; left: 6.5px; top: 6.5px; right: 6.5px; bottom: 6.5px;
+  border: 1px solid var(--muted); pointer-events: none; }
+.refpoint button { position: relative; width: 9px; height: 9px; padding: 0; border: 1px solid var(--muted);
+  border-radius: 0; background: var(--bg); }
+.refpoint button:hover { border-color: var(--accent); }
+.refpoint button.on { background: var(--text); border-color: var(--text); }
+/* Alternância com ícone (corrente de proporção) */
+label.toggle { margin: 0; cursor: pointer; }
+label.toggle input { display: none; }
+label.toggle span { display: inline-flex; padding: 3px; border: 1px solid transparent; border-radius: 3px; color: var(--muted); }
+label.toggle input:checked + span { color: var(--text); border-color: var(--line); background: var(--panel); }
 .muted { color: var(--muted); margin: 4px 0 0; }
 .small { font-size: 11px; }
 .status { min-height: 2.8em; margin: 6px 0 0; }
@@ -71,7 +100,8 @@ body.view-coords .vector, body.view-vector .coords { display: none; }
 .list { margin: 4px 0; padding-left: 22px; }
 .list li { padding: 2px 0; }
 
-.list li button { padding: 0 6px; margin-left: 2px; font-size: 11px; }
+.list li button { padding: 1px 3px; margin-left: 2px; vertical-align: middle; }
+.list li button svg.ico { width: 14px; height: 14px; }
 footer { padding-top: 8px; }
 input:disabled { opacity: .5; }
 .list li input.item { width: 60px; }

@@ -177,7 +177,35 @@
     paint();
   }
 
+  /*
+   * Grupo de ícones ligado a um campo escondido (data-input): clicar escolhe o valor e
+   * avisa o campo com 'change', como faria um menu. paintInputSegs() redesenha depois de load().
+   */
+  function bindInputSegs() {
+    all('[data-input]').forEach(function (box) {
+      var input = $(box.getAttribute('data-input'));
+      all('[data-input="' + box.getAttribute('data-input') + '"] button').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (input.value === b.getAttribute('data-value')) { return; }
+          input.value = b.getAttribute('data-value');
+          input.dispatchEvent(new Event('change'));
+          paintInputSegs();
+        });
+      });
+    });
+    paintInputSegs();
+  }
+  function paintInputSegs() {
+    all('[data-input]').forEach(function (box) {
+      var v = $(box.getAttribute('data-input')).value;
+      Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) {
+        b.classList.toggle('on', b.getAttribute('data-value') === v);
+      });
+    });
+  }
+
   function refresh() {
+    document.body.classList.toggle('dist-y', $('distAxis').value === 'v');
     all('.page').forEach(function (p) { p.classList.toggle('on', p.id === 'page-' + state.tab); });
     document.body.classList.toggle('view-coords', state.pointView === 'coords');
     document.body.classList.toggle('view-vector', state.pointView === 'vector');
@@ -466,9 +494,9 @@
         });
         inp.addEventListener('blur', function () { inp.value = String(round(toShown(state[key][i]), 4)); inp.classList.remove('invalid'); });
         var unitSpan = document.createElement('span'); unitSpan.className = 'suffix'; unitSpan.textContent = suffix(); li.appendChild(unitSpan);
-        [['↑', -1, 'Subir prioridade'], ['↓', 1, 'Descer prioridade'], ['✕', 0, 'Remover']].forEach(function (b) {
+        [['up', -1, 'Subir prioridade'], ['down', 1, 'Descer prioridade'], ['trash', 0, 'Remover']].forEach(function (b) {
           var btn = document.createElement('button');
-          btn.textContent = b[0]; btn.title = b[2]; btn.className = 'ghost';
+          btn.innerHTML = BIIcons.svg(b[0]); btn.title = b[2]; btn.className = 'ghost icon';
           btn.addEventListener('click', function () {
             var list = state[key];
             if (b[1] === 0) { list.splice(i, 1); }
@@ -533,6 +561,7 @@
 
   // ---------------------------------------------------------------- início
   function init() {
+    BIIcons.apply();
     load();
     bindSeg('tab', '.tabs'); bindSeg('target'); bindSeg('orientation'); bindSeg('mode'); bindSeg('pointView');
     FIELDS.forEach(function (f) { $(f).addEventListener('change', function () { save(); refresh(); }); });
@@ -548,6 +577,7 @@
       prevUnit = $('unit').value; save();
       renderLists(); renderTransform();
     });
+    bindInputSegs();
     bindArrange(); bindTransform(); bindHandles(); bindTypes();
     renderLists();
 
