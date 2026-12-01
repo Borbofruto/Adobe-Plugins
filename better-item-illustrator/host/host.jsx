@@ -727,11 +727,52 @@ var BIH = (function () {
     // ------------------------------------------------------------ ações
     var WHAT = { objects: 'objeto(s)', anchors: 'ponto(s)', segments: 'segmento(s)' };
 
+    /*
+     * Escolher a chave com vários objetos selecionados (o fluxo do Illustrator: selecionar tudo e
+     * depois indicar a chave). O objeto-chave nativo não é legível por script, então o painel
+     * guarda a seleção, limpa, espera um clique num único item, grava a chave e devolve a seleção.
+     * A seleção guardada vive aqui no motor do ExtendScript entre uma chamada e outra.
+     */
+    var pickSaved = null;
+
+    function restoreSelection(doc, items) {
+        var i;
+        try { doc.selection = items; return; } catch (e) { }
+        for (i = 0; i < items.length; i++) { try { items[i].selected = true; } catch (e2) { } }
+    }
+
+    function pickStart(doc) {
+        var sel = doc.selection, i, items = [];
+        for (i = 0; sel && i < sel.length; i++) { items.push(sel[i]); }
+        pickSaved = items;
+        try { doc.selection = null; } catch (e) { for (i = 0; i < items.length; i++) { try { items[i].selected = false; } catch (e2) { } } }
+        return { ok: true, picking: true, message: 'Clique no objeto que será a chave (Esc no painel cancela).' };
+    }
+
+    function pickPoll(doc) {
+        if (!pickSaved) { return { ok: true, picking: false }; }
+        var sel = doc.selection, res;
+        if (!sel || sel.length !== 1) { return { ok: true, picking: true }; }
+        clearKey(doc);
+        var t = sel[0].tags.add();
+        t.name = KEY_TAG; t.value = 'object';
+        res = describeKey({ item: sel[0], value: 'object' });
+        if (pickSaved.length) { restoreSelection(doc, pickSaved); }
+        pickSaved = null;
+        return { ok: true, picking: false, key: res, message: 'Chave definida: ' + res + '.' };
+    }
+
+    function pickCancel(doc) {
+        if (pickSaved && pickSaved.length) { restoreSelection(doc, pickSaved); }
+        pickSaved = null;
+        return { ok: true, picking: false, message: 'Escolha da chave cancelada.' };
+    }
+
     function setKey(doc, target) {
         var sel = doc.selection, paths, i, j, pi, pts, picked = null, count = 0, chains, t;
+        if (target === 'objects' && (!sel || sel.length !== 1)) { return pickStart(doc); }
         if (!sel || sel.length === 0) { throw new Error('Selecione o item que será a chave.'); }
         if (target === 'objects') {
-            if (sel.length !== 1) { throw new Error('Selecione só um objeto para ser a chave.'); }
             picked = { item: sel[0], value: 'object' };
         } else {
             paths = collectPaths(sel, []);
@@ -772,6 +813,8 @@ var BIH = (function () {
         try {
             app.coordinateSystem = CoordinateSystem.DOCUMENTCOORDINATESYSTEM;
             if (o.action === 'setKey') { return toJSON(setKey(doc, o.target)); }
+            if (o.action === 'pickPoll') { return toJSON(pickPoll(doc)); }
+            if (o.action === 'pickCancel') { return toJSON(pickCancel(doc)); }
             // Ações que não usam a chave vêm antes de procurá-la: a leitura roda a cada 0,3 s
             // e não deve varrer o documento inteiro.
             if (o.action === 'read') { return toJSON(readTransform(doc, o)); }

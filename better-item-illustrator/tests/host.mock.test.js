@@ -96,6 +96,25 @@ run({ action: 'clearKey' });
 r = run({ action: 'align', target: 'objects', orientation: 'global', axis: 'u', edge: 'min', basis: 'bounds', reference: 'key' });
 check(!r.ok && /Definir chave/.test(r.message), 'sem chave: mensagem com o caminho', r);
 
+// --- chave escolhida por clique, com vários objetos selecionados (fluxo do Illustrator)
+doc.pageItems = [a, k, c];
+doc.selection = [a, k, c];
+r = run({ action: 'setKey', target: 'objects' });
+check(r.ok && r.picking === true, 'vários selecionados: entra no modo de escolher a chave', r);
+check(doc.selection === null || doc.selection.length === 0, 'seleção limpa para o clique', doc.selection);
+r = run({ action: 'pickPoll' });
+check(r.ok && r.picking === true, 'sem clique ainda: continua esperando', r);
+doc.selection = [c];
+r = run({ action: 'pickPoll' });
+check(r.ok && r.picking === false && /objeto/.test(r.key || ''), 'clique em um objeto define a chave', r);
+check(doc.selection.length === 3, 'seleção original devolvida', doc.selection);
+r = run({ action: 'align', target: 'objects', orientation: 'global', axis: 'u', edge: 'min', basis: 'bounds', reference: 'key' });
+check(r.ok && a.geometricBounds[0] === c.geometricBounds[0] && k.geometricBounds[0] === c.geometricBounds[0], 'alinha à chave escolhida', [a.geometricBounds, c.geometricBounds]);
+// cancelar devolve a seleção
+r = run({ action: 'setKey', target: 'objects' });
+r = run({ action: 'pickCancel' });
+check(r.ok && doc.selection.length === 3, 'cancelar devolve a seleção', doc.selection);
+
 // --- pontos: alinhar pontos selecionados ao ponto-chave
 var S = PathPointSelection.ANCHORPOINT;
 var p1 = pathItem([pp(0, 0, S), pp(10, 5), pp(20, 30, S)], false, false);

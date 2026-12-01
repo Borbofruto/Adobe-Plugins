@@ -338,8 +338,43 @@
         status(txt);
       });
     });
-    $('setKey').addEventListener('click', function () { call({ action: 'setKey', target: state.target }); });
-    $('setKey2').addEventListener('click', function () { call({ action: 'setKey', target: state.target }); });
+    // Definir chave: com um item selecionado, grava na hora. Com vários objetos (ou nenhum), o
+    // painel guarda a seleção e espera um clique no objeto que será a chave; depois devolve a seleção.
+    var pick = null;
+    function endPick() {
+      if (!pick) { return; }
+      clearInterval(pick.timer); clearTimeout(pick.limit); pick = null;
+      all('#setKey, #setKey2').forEach(function (b) { b.classList.remove('picking'); });
+    }
+    function cancelPick(msg) {
+      if (!pick) { return; }
+      endPick();
+      call({ action: 'pickCancel' }, function () { if (msg) { status(msg, false); } });
+    }
+    function startPick(res) {
+      endPick();
+      status(res.message, false);
+      all('#setKey, #setKey2').forEach(function (b) { b.classList.add('picking'); });
+      pick = {
+        busy: false,
+        timer: setInterval(function () {
+          if (!pick || pick.busy) { return; }
+          pick.busy = true;
+          call({ action: 'pickPoll' }, function (r) {
+            if (pick) { pick.busy = false; }
+            if (!r.picking) { endPick(); if (r.message) { status(r.message, false); } }
+          }, true, function () { if (pick) { pick.busy = false; } });
+        }, 250),
+        limit: setTimeout(function () { cancelPick('Tempo esgotado: nenhuma chave escolhida.'); }, 30000)
+      };
+    }
+    function setKeyClick() {
+      if (pick) { cancelPick('Escolha da chave cancelada.'); return; }
+      call({ action: 'setKey', target: state.target }, function (res) { if (res.picking) { startPick(res); } });
+    }
+    $('setKey').addEventListener('click', setKeyClick);
+    $('setKey2').addEventListener('click', setKeyClick);
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && pick) { cancelPick('Escolha da chave cancelada.'); } });
     $('clearKey').addEventListener('click', function () { call({ action: 'clearKey' }); });
   }
 
