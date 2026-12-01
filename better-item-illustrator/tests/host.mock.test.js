@@ -110,6 +110,14 @@ check(r.ok && r.picking === false && /objeto/.test(r.key || ''), 'clique em um o
 check(doc.selection.length === 3, 'seleção original devolvida', doc.selection);
 r = run({ action: 'align', target: 'objects', orientation: 'global', axis: 'u', edge: 'min', basis: 'bounds', reference: 'key' });
 check(r.ok && a.geometricBounds[0] === c.geometricBounds[0] && k.geometricBounds[0] === c.geometricBounds[0], 'alinha à chave escolhida', [a.geometricBounds, c.geometricBounds]);
+// ícone do objeto-chave: entra na escolha mesmo com um único objeto selecionado
+doc.selection = [a];
+r = run({ action: 'setKey', target: 'objects', pick: true });
+check(r.ok && r.picking === true, 'ícone do objeto-chave sempre entra na escolha', r);
+doc.selection = [k];
+r = run({ action: 'pickPoll' });
+check(r.ok && !r.picking && doc.selection.length === 1 && doc.selection[0] === a, 'chave trocada e seleção devolvida', r);
+doc.selection = [a, k, c];
 // cancelar devolve a seleção
 r = run({ action: 'setKey', target: 'objects' });
 r = run({ action: 'pickCancel' });

@@ -64,16 +64,10 @@
         <div class="seg icons" data-input="alignRef">
           <button data-value="selection" data-icon="toSelection" title="Alinhar à seleção"></button>
           <button data-value="artboard" data-icon="toArtboard" title="Alinhar à prancheta"></button>
-          <button data-value="key" data-icon="toKey" title="Alinhar ao objeto-chave"></button>
+          <button data-value="key" data-icon="toKey" id="toKeyBtn" title="Alinhar ao objeto-chave: clique aqui e depois no objeto que será a chave"></button>
         </div>
       </div>
-      <div class="keyrow" id="alignKeyRow">
-        <span class="muted small" id="alignKeyInfo">Nenhuma chave.</span>
-        <button id="setKey2" class="small" data-icon="key" title="Usa a seleção atual como chave, conforme o alvo">Definir chave</button>
-      </div>
-      <p class="muted small" id="alignKeyHelp">O Illustrator não deixa plugins lerem o objeto-chave dele (o clique extra). Aqui é quase igual:
-        com tudo selecionado, clique em Definir chave e depois clique no objeto que será a chave. A seleção
-        volta sozinha e a chave fica gravada até você trocar ou limpar.</p>
+      <p class="muted small keynote" id="alignKeyInfo">Nenhuma chave.</p>
       <div class="optrow">
         <span class="optlabel">Medir por</span>
         <input type="hidden" id="alignBasis" value="bounds">

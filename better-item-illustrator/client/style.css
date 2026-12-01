@@ -59,8 +59,7 @@ button.ghost { background: transparent; }
 ::-webkit-scrollbar-button, ::-webkit-scrollbar-corner { display: none; background: transparent; }
 button.picking { border-color: var(--accent); color: var(--accent); animation: bi-pulse 1s ease-in-out infinite alternate; }
 @keyframes bi-pulse { from { box-shadow: 0 0 0 0 var(--accent); } to { box-shadow: 0 0 0 2px transparent; } }
-.keyrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 2px 0 4px; }
-.keyrow .muted { margin: 0; }
+.keynote { text-align: right; margin: 2px 0 4px; }
 /* Ícones */
 svg.ico { width: 16px; height: 16px; flex: none; display: block; }
 button[data-icon] { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }

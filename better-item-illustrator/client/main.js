@@ -42,7 +42,7 @@
       if (res.key !== undefined) {
         hasKey = !!res.key;
         $('keyInfo').textContent = $('alignKeyInfo').textContent = res.key ? 'Chave: ' + res.key : 'Nenhuma chave.';
-        refreshKeyHelp();
+        refreshKeyNote();
       }
       if (!res.ok) { if (!quiet) { status(res.message, true); } }
       else {
@@ -209,15 +209,13 @@
     });
   }
 
-  // Ajuda da chave: aparece com "Alinhar a objeto-chave" enquanto não há chave definida.
-  function refreshKeyHelp() {
-    var toKey = $('alignRef').value === 'key';
-    $('alignKeyRow').classList.toggle('hidden', !toKey);
-    $('alignKeyHelp').classList.toggle('hidden', !toKey || hasKey);
+  // Indicação discreta da chave atual, só com "Alinhar a objeto-chave".
+  function refreshKeyNote() {
+    $('alignKeyInfo').classList.toggle('hidden', $('alignRef').value !== 'key');
   }
 
   function refresh() {
-    refreshKeyHelp();
+    refreshKeyNote();
     document.body.classList.toggle('dist-y', $('distAxis').value === 'v');
     all('.page').forEach(function (p) { p.classList.toggle('on', p.id === 'page-' + state.tab); });
     document.body.classList.toggle('view-coords', state.pointView === 'coords');
@@ -338,13 +336,18 @@
         status(txt);
       });
     });
-    // Definir chave: com um item selecionado, grava na hora. Com vários objetos (ou nenhum), o
-    // painel guarda a seleção e espera um clique no objeto que será a chave; depois devolve a seleção.
-    var pick = null;
+    /*
+     * Objeto-chave como no Illustrator: clicar no ícone "Alinhar ao objeto-chave" já entra na
+     * escolha (o ícone pulsa). O painel guarda a seleção, o próximo clique num objeto vira a chave
+     * e a seleção volta. Clicar no ícone de novo troca a chave; Esc ou 30 s cancelam.
+     * Com Pontos ou Segmentos, a chave é o ponto ou segmento selecionado no momento do clique.
+     */
+    var pick = null, keyBtn = $('toKeyBtn');
     function endPick() {
       if (!pick) { return; }
       clearInterval(pick.timer); clearTimeout(pick.limit); pick = null;
-      all('#setKey, #setKey2').forEach(function (b) { b.classList.remove('picking'); });
+      keyBtn.classList.remove('picking');
+      call({ action: 'keyInfo' }, null, true);
     }
     function cancelPick(msg) {
       if (!pick) { return; }
@@ -352,9 +355,10 @@
       call({ action: 'pickCancel' }, function () { if (msg) { status(msg, false); } });
     }
     function startPick(res) {
-      endPick();
+      if (pick) { clearInterval(pick.timer); clearTimeout(pick.limit); }
       status(res.message, false);
-      all('#setKey, #setKey2').forEach(function (b) { b.classList.add('picking'); });
+      $('alignKeyInfo').textContent = 'Clique no objeto que será a chave. Esc cancela.';
+      keyBtn.classList.add('picking');
       pick = {
         busy: false,
         timer: setInterval(function () {
@@ -368,12 +372,11 @@
         limit: setTimeout(function () { cancelPick('Tempo esgotado: nenhuma chave escolhida.'); }, 30000)
       };
     }
-    function setKeyClick() {
-      if (pick) { cancelPick('Escolha da chave cancelada.'); return; }
-      call({ action: 'setKey', target: state.target }, function (res) { if (res.picking) { startPick(res); } });
-    }
-    $('setKey').addEventListener('click', setKeyClick);
-    $('setKey2').addEventListener('click', setKeyClick);
+    keyBtn.addEventListener('click', function () {
+      if (pick) { return; }
+      call({ action: 'setKey', target: state.target, pick: true }, function (res) { if (res.picking) { startPick(res); } });
+    });
+    $('setKey').addEventListener('click', function () { call({ action: 'setKey', target: state.target }, function (res) { if (res.picking) { startPick(res); } }); });
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && pick) { cancelPick('Escolha da chave cancelada.'); } });
     $('clearKey').addEventListener('click', function () { call({ action: 'clearKey' }); });
   }

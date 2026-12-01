@@ -746,7 +746,7 @@ var BIH = (function () {
         for (i = 0; sel && i < sel.length; i++) { items.push(sel[i]); }
         pickSaved = items;
         try { doc.selection = null; } catch (e) { for (i = 0; i < items.length; i++) { try { items[i].selected = false; } catch (e2) { } } }
-        return { ok: true, picking: true, message: 'Clique no objeto que será a chave (Esc no painel cancela).' };
+        return { ok: true, picking: true, message: 'Clique no objeto que será a chave. Esc cancela.' };
     }
 
     function pickPoll(doc) {
@@ -768,9 +768,9 @@ var BIH = (function () {
         return { ok: true, picking: false, message: 'Escolha da chave cancelada.' };
     }
 
-    function setKey(doc, target) {
+    function setKey(doc, target, pick) {
         var sel = doc.selection, paths, i, j, pi, pts, picked = null, count = 0, chains, t;
-        if (target === 'objects' && (!sel || sel.length !== 1)) { return pickStart(doc); }
+        if (target === 'objects' && (pick || !sel || sel.length !== 1)) { return pickStart(doc); }
         if (!sel || sel.length === 0) { throw new Error('Selecione o item que será a chave.'); }
         if (target === 'objects') {
             picked = { item: sel[0], value: 'object' };
@@ -812,7 +812,7 @@ var BIH = (function () {
         prevCS = app.coordinateSystem;
         try {
             app.coordinateSystem = CoordinateSystem.DOCUMENTCOORDINATESYSTEM;
-            if (o.action === 'setKey') { return toJSON(setKey(doc, o.target)); }
+            if (o.action === 'setKey') { return toJSON(setKey(doc, o.target, !!o.pick)); }
             if (o.action === 'pickPoll') { return toJSON(pickPoll(doc)); }
             if (o.action === 'pickCancel') { return toJSON(pickCancel(doc)); }
             // Ações que não usam a chave vêm antes de procurá-la: a leitura roda a cada 0,3 s
